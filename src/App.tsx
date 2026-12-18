@@ -7,6 +7,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { domAnimation, LazyMotion, m, MotionConfig, useScroll, useSpring } from "framer-motion";
 import { Nav } from "./components/Nav";
 import { Footer } from "./components/Footer";
+import { CursorFx } from "./components/ui/CursorFx";
 import { Hero } from "./components/sections/Hero";
 import { Projects } from "./components/sections/Projects";
 import { About } from "./components/sections/About";
@@ -48,6 +49,7 @@ export default function App() {
         >
           Skip to work
         </a>
+        <CursorFx />
         <ScrollProgress />
         <Nav />
         <main>
