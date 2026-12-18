@@ -10,6 +10,10 @@ export interface Project {
   tech: string[];
   live?: string;
   code?: string;
+  /** /projects/<slug>.mp4 exists: loops in the card (poster is /projects/<slug>.webp). */
+  video?: boolean;
+  /** Honest label for what the media is. */
+  mediaLabel?: string;
 }
 
 /** Newest first. Order here is the order on the page. Empty live/code means the button is hidden. */
@@ -25,6 +29,8 @@ export const featured: Project[] = [
       "Python + Qt desktop app with a Ctrl+Space command bar. Deepgram Nova-3 streaming speech-to-text with local Whisper as backup. NVIDIA NIM language models (a fast chat model and a tool-calling model) with provider fallback. Replies stream sentence by sentence.",
     tech: ["Python", "Qt", "Deepgram", "NVIDIA NIM", "Whisper"],
     live: LIVE.omni,
+    video: true,
+    mediaLabel: "Demo reel",
   },
   {
     slug: "awaaz",
@@ -36,6 +42,8 @@ export const featured: Project[] = [
     tech: ["Voice AI", "Speech-to-text", "LLM", "Text-to-speech"],
     live: LIVE.awaaz,
     code: "",
+    video: true,
+    mediaLabel: "Concept animation",
   },
   {
     slug: "hazir",
@@ -48,6 +56,7 @@ export const featured: Project[] = [
       "Real-time streaming speech-to-text, an LLM for suggestions, and a screen-reading mode for coding questions.",
     tech: ["Real-time STT", "LLM", "Screen understanding"],
     live: LIVE.hazir,
+    mediaLabel: "Overlay on screen",
   },
   {
     slug: "beoharilocal",
@@ -60,6 +69,7 @@ export const featured: Project[] = [
       "Flutter apps (customer, shop, delivery), Node.js backend, Neon Postgres, website on Vercel. APKs are served from the website.",
     tech: ["Flutter", "Node.js", "Neon Postgres", "Vercel"],
     live: LIVE.beoharilocal,
+    mediaLabel: "Customer, shop and rider apps",
   },
   {
     slug: "options-desk",

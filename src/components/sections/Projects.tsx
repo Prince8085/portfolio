@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, ChevronDown, Pause, Play } from "lucide-react";
 import { Card } from "../ui/Card";
 import { Reveal, RevealGroup, RevealItem } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
@@ -29,15 +29,59 @@ function ExtLink({ href, children, label }: { href: string; children: React.Reac
   );
 }
 
-/** 16:10 media area. Uses /projects/<slug>.webp when that file exists, otherwise a neutral gradient with the name. */
+/** True when it is fine to autoplay motion: no reduced-motion preference and no data-saver. */
+function canAutoplay() {
+  if (typeof window === "undefined") return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return !conn?.saveData;
+}
+
+/**
+ * 16:10 media area. Uses /projects/<slug>.webp when it exists (otherwise a neutral gradient with the name).
+ * If the project has a video, /projects/<slug>.mp4 loops on top while the card is on screen.
+ */
 function Media({ project, index }: { project: Project; index: number }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const [videoOk, setVideoOk] = useState(project.video ?? false);
+  const [autoplay] = useState(canAutoplay);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !autoplay) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && !userPaused) v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [autoplay, userPaused, videoOk]);
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      setUserPaused(false);
+      v.play().catch(() => {});
+    } else {
+      setUserPaused(true);
+      v.pause();
+    }
+  };
+
+  const showName = !loaded;
   return (
     <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-line bg-gradient-to-br from-fg/[0.07] to-fg/[0.015]">
       <div aria-hidden className="dot-grid absolute inset-0" />
       <div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-accent/10 blur-3xl" />
-      <span aria-hidden className="absolute left-4 top-4 font-mono text-xs text-muted">
+      <span aria-hidden className={cn("absolute left-4 top-4 font-mono text-xs text-muted transition-opacity duration-300", !showName && "opacity-0")}>
         {String(index + 1).padStart(2, "0")}
       </span>
       <span
@@ -45,21 +89,55 @@ function Media({ project, index }: { project: Project; index: number }) {
         className={cn(
           "absolute inset-x-4 bottom-3 font-display font-semibold leading-none tracking-tighter text-fg/90 transition-opacity duration-300",
           index < 2 ? "text-4xl md:text-5xl" : "text-3xl",
-          loaded && "opacity-0",
+          !showName && "opacity-0",
         )}
       >
         {project.name}
       </span>
+
       {!failed && (
         <img
           src={`/projects/${project.slug}.webp`}
-          alt={`${project.name} screenshot`}
+          alt={`${project.name} preview`}
           loading="lazy"
           decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           className={cn("absolute inset-0 size-full object-cover transition-opacity duration-500", loaded ? "opacity-100" : "opacity-0")}
         />
+      )}
+
+      {videoOk && !failed && (
+        <video
+          ref={videoRef}
+          src={`/projects/${project.slug}.mp4`}
+          poster={`/projects/${project.slug}.webp`}
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-label={`${project.name} ${project.mediaLabel?.toLowerCase() ?? "demo"}`}
+          onPlaying={() => setPlaying(true)}
+          onError={() => setVideoOk(false)}
+          className={cn("absolute inset-0 size-full object-cover transition-opacity duration-500", playing ? "opacity-100" : "opacity-0")}
+        />
+      )}
+
+      {loaded && project.mediaLabel && (
+        <span className="absolute bottom-3 left-3 rounded-full border border-line bg-bg/85 px-2.5 py-0.5 font-mono text-[11px] text-muted">
+          {project.mediaLabel}
+        </span>
+      )}
+
+      {videoOk && autoplay && playing && (
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={userPaused ? `Play ${project.name} video` : `Pause ${project.name} video`}
+          className="absolute bottom-3 right-3 flex size-8 items-center justify-center rounded-full border border-line bg-bg/85 text-fg transition-colors duration-300 hover:border-fg/30"
+        >
+          {userPaused ? <Play size={13} aria-hidden /> : <Pause size={13} aria-hidden />}
+        </button>
       )}
     </div>
   );

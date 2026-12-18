@@ -36,8 +36,13 @@ export function Contact() {
             </Button>
           </div>
 
-          <p className="mt-6 font-mono text-xs text-muted">
-            {SITE.email}
+          <p className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-mono text-xs text-muted">
+            <a href={`mailto:${SITE.email}`} className="transition-colors duration-300 hover:text-accent-text">
+              {SITE.email}
+            </a>
+            <a href={`mailto:${SITE.emailAlt}`} className="transition-colors duration-300 hover:text-accent-text">
+              {SITE.emailAlt}
+            </a>
           </p>
         </Reveal>
       </div>

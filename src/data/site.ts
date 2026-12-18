@@ -1,6 +1,7 @@
 export const SITE = {
   name: "Prince Khatik",
   email: "kachhwahaprince@gmail.com",
+  emailAlt: "princekachhwaha105@gmail.com",
   resume: "/Prince_Khatik_Resume.pdf",
   github: "https://github.com/prince8085",
   linkedin: "https://linkedin.com/in/prince-kachhwaha-",
