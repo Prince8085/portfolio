@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X, Zap } from "lucide-react";
 import { SITE } from "@/src/data/site";
 import { toggleTheme, useIsDark } from "@/src/lib/theme";
 import { cn } from "@/src/lib/utils";
@@ -45,7 +45,7 @@ function useActiveSection() {
   return active;
 }
 
-export function Nav() {
+export function Nav({ onAsk, recruiterOn, onToggleRecruiter }: { onAsk: () => void; recruiterOn: boolean; onToggleRecruiter: () => void }) {
   const [open, setOpen] = useState(false);
   const isDark = useIsDark();
   const active = useActiveSection();
@@ -60,7 +60,7 @@ export function Nav() {
   const linkCls = (id?: string) =>
     cn(
       "rounded-full px-3 py-1.5 text-sm font-medium transition-colors duration-300",
-      id && active === id ? "bg-accent-soft text-accent-text" : "text-muted hover:text-fg",
+      id && active === id ? "bg-accent-soft text-accent-text" : "text-muted hover:bg-fg/[0.05] hover:text-fg",
     );
 
   return (
@@ -81,6 +81,32 @@ export function Nav() {
               Resume
             </a>
           </div>
+
+          <button
+            type="button"
+            onClick={onToggleRecruiter}
+            aria-pressed={recruiterOn}
+            className={cn(
+              "ml-1 hidden h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors duration-300 sm:inline-flex",
+              recruiterOn ? "border-accent/60 bg-accent-soft text-accent-text" : "border-line text-muted hover:text-fg",
+            )}
+          >
+            <Zap size={14} aria-hidden />
+            Recruiter mode
+          </button>
+
+          <button
+            type="button"
+            onClick={onAsk}
+            aria-label="Ask OMNI: search and quick actions"
+            aria-keyshortcuts="Control+K Meta+K"
+            className="ml-1 inline-flex h-9 items-center gap-2 rounded-full border border-line px-2.5 text-sm font-medium text-muted transition-colors duration-300 hover:text-fg sm:px-3"
+          >
+            <span aria-hidden className="hidden size-1.5 rounded-full bg-accent sm:block" />
+            <Search size={16} aria-hidden className="sm:hidden" />
+            <span className="hidden sm:inline">Ask OMNI</span>
+            <kbd className="hidden rounded border border-line px-1.5 py-px font-mono text-[11px] text-muted lg:block">Ctrl K</kbd>
+          </button>
 
           <button
             type="button"
@@ -125,6 +151,22 @@ export function Nav() {
                 </a>
               </li>
             ))}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onToggleRecruiter();
+                }}
+                aria-pressed={recruiterOn}
+                className="flex h-12 w-full items-center justify-between text-base font-medium text-fg"
+              >
+                Recruiter mode
+                <span aria-hidden className="text-accent-text">
+                  20s
+                </span>
+              </button>
+            </li>
           </ul>
         </div>
       )}

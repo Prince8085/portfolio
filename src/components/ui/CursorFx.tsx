@@ -3,7 +3,7 @@ import { useIsDark } from "@/src/lib/theme";
 
 const SplashCursor = lazy(() => import("./SplashCursor"));
 
-/** Fluid cursor for desktop only: real mouse, no reduced-motion, no data-saver, wide screen, dark theme. */
+/** Fluid cursor for desktop only: real mouse, no reduced-motion, no data-saver, wide screen. Works in both themes. */
 function allowed() {
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   return (
@@ -29,10 +29,11 @@ export function CursorFx() {
     return () => clearTimeout(id);
   }, []);
 
-  if (!ready || !isDark) return null;
+  if (!ready) return null;
   return (
     <Suspense fallback={null}>
-      <SplashCursor />
+      {/* Dark bg: the dye adds light, so it stays dim. Light bg: a deeper amber at higher strength so it is visible. */}
+      <SplashCursor key={isDark ? "dark" : "light"} INTENSITY={isDark ? 0.12 : 1} HUE={isDark ? 0.078 : 0.05} />
     </Suspense>
   );
 }

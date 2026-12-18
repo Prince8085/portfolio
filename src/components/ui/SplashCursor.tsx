@@ -22,6 +22,10 @@ interface SplashCursorProps {
   COLOR_UPDATE_SPEED?: number;
   BACK_COLOR?: ColorRGB;
   TRANSPARENT?: boolean;
+  /** Brightness of the dye: low on dark backgrounds (it adds light), higher on light ones (it has to show up). */
+  INTENSITY?: number;
+  /** Start of the hue range (0-1). Amber is about 0.08; lower is more orange. */
+  HUE?: number;
 }
 
 interface Pointer {
@@ -69,7 +73,9 @@ export default function SplashCursor({
   SHADING = false,
   COLOR_UPDATE_SPEED = 6,
   BACK_COLOR = DEFAULT_BACK_COLOR,
-  TRANSPARENT = true
+  TRANSPARENT = true,
+  INTENSITY = 0.12,
+  HUE = 0.078
 }: SplashCursorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -1137,10 +1143,10 @@ export default function SplashCursor({
 
     // Warm amber only, to match the site accent: hue 28 to 46 degrees, kept dim so text stays readable.
     function generateColor(): ColorRGB {
-      const c = HSVtoRGB(0.078 + Math.random() * 0.05, 0.95, 1.0);
-      c.r *= 0.12;
-      c.g *= 0.12;
-      c.b *= 0.12;
+      const c = HSVtoRGB(HUE + Math.random() * 0.05, 0.95, 1.0);
+      c.r *= INTENSITY;
+      c.g *= INTENSITY;
+      c.b *= INTENSITY;
       return c;
     }
 
@@ -1287,7 +1293,9 @@ export default function SplashCursor({
     SHADING,
     COLOR_UPDATE_SPEED,
     BACK_COLOR,
-    TRANSPARENT
+    TRANSPARENT,
+    INTENSITY,
+    HUE
   ]);
 
   return (

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { domAnimation, LazyMotion, m, MotionConfig, useScroll, useSpring } from "framer-motion";
 import { Nav } from "./components/Nav";
 import { Footer } from "./components/Footer";
@@ -15,6 +15,8 @@ import { Experience } from "./components/sections/Experience";
 import { Education } from "./components/sections/Education";
 import { Contact } from "./components/sections/Contact";
 import { WhatsAppButton } from "./components/ui/WhatsAppButton";
+import { CommandBar } from "./components/ui/CommandBar";
+import { RecruiterPanel } from "./components/ui/RecruiterPanel";
 
 // The GitHub calendar is heavy, so it loads after the first paint.
 const GithubActivity = lazy(() => import("./components/sections/GithubActivity").then((mod) => ({ default: mod.GithubActivity })));
@@ -39,7 +41,54 @@ function ScrollProgress() {
   return <m.div aria-hidden className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-accent" style={{ scaleX }} />;
 }
 
+const RECRUITER_KEY = "recruiter-mode";
+
 export default function App() {
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [recruiter, setRecruiter] = useState(() => {
+    try {
+      return sessionStorage.getItem(RECRUITER_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [toast, setToast] = useState("");
+
+  const notify = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(""), 2200);
+  }, []);
+
+  const setRecruiterMode = useCallback((on: boolean) => {
+    setRecruiter(on);
+    try {
+      sessionStorage.setItem(RECRUITER_KEY, on ? "1" : "0");
+    } catch {
+      /* storage blocked: it just won't be remembered */
+    }
+  }, []);
+  const toggleRecruiter = useCallback(() => {
+    setCmdOpen(false);
+    setRecruiterMode(!recruiter);
+  }, [recruiter, setRecruiterMode]);
+
+  // Ctrl/Cmd+K, or "/" outside a text field, opens the command bar.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const typing = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((o) => !o);
+      } else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        setCmdOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={domAnimation} strict>
@@ -51,8 +100,8 @@ export default function App() {
         </a>
         <CursorFx />
         <ScrollProgress />
-        <Nav />
-        <main>
+        <Nav onAsk={() => setCmdOpen(true)} recruiterOn={recruiter} onToggleRecruiter={toggleRecruiter} />
+        <main className="pb-24 sm:pb-0">
           <Hero />
           <Projects />
           <About />
@@ -67,6 +116,11 @@ export default function App() {
         </main>
         <Footer />
         <WhatsAppButton />
+        <CommandBar open={cmdOpen} onClose={() => setCmdOpen(false)} onRecruiter={() => setRecruiterMode(true)} notify={notify} />
+        <RecruiterPanel open={recruiter} onClose={() => setRecruiterMode(false)} notify={notify} />
+        <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-[90] flex justify-center px-4 sm:bottom-6">
+          {toast && <p className="rounded-full border border-line bg-surface px-4 py-2 text-sm shadow-lg">{toast}</p>}
+        </div>
       </LazyMotion>
     </MotionConfig>
   );

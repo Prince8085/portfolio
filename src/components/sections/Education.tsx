@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Download, FileText, GraduationCap, MapPin } from "lucide-react";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
@@ -8,7 +7,6 @@ import { SectionHeading } from "../ui/SectionHeading";
 import { SITE } from "@/src/data/site";
 
 export function Education() {
-  const [photoFailed, setPhotoFailed] = useState(false);
   return (
     <section id="education" className="section border-t border-line">
       <div className="container-x">
@@ -16,28 +14,7 @@ export function Education() {
           Where I <span className="accent-serif">studied</span>.
         </SectionHeading>
 
-        <RevealGroup className="grid grid-cols-1 items-start gap-8 md:grid-cols-[200px_1fr] md:gap-12">
-          <RevealItem>
-            <div className="mx-auto aspect-[3/4] w-40 overflow-hidden rounded-2xl border border-line bg-surface md:w-full">
-              {photoFailed ? (
-                <div className="flex size-full items-center justify-center font-display text-5xl font-semibold tracking-tighter text-muted" role="img" aria-label="Prince Khatik">
-                  PK
-                </div>
-              ) : (
-                <img
-                  src="/photo.jpg"
-                  alt="Prince Khatik"
-                  loading="lazy"
-                  decoding="async"
-                  width={200}
-                  height={267}
-                  onError={() => setPhotoFailed(true)}
-                  className="size-full object-cover"
-                />
-              )}
-            </div>
-          </RevealItem>
-
+        <RevealGroup className="max-w-3xl">
           <div className="space-y-5">
             <RevealItem>
               <Card className="md:p-8">

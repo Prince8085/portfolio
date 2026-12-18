@@ -31,7 +31,7 @@ const sizes = {
 
 export function Button({ children, href, external, download, variant = "primary", size = "md", icon, className, onClick, ...rest }: ButtonProps) {
   const cls = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors duration-300",
+    "group/cta inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors duration-300",
     variants[variant],
     sizes[size],
     className,

@@ -25,8 +25,8 @@ const skills = [
   {
     title: "Production Ops & AI Observability",
     icon: Zap,
-    description: "Production infrastructure on AWS (EC2, S3, CloudFront), 85%+ PyTest coverage, CI/CD pipelines, and LangSmith LLM evaluation guardrails.",
-    tags: ["AWS & Docker", "PyTest (85%+ cov)", "GitHub Actions", "LangSmith"],
+    description: "Production infrastructure on AWS (EC2, S3, CloudFront), PyTest testing, CI/CD pipelines, and LangSmith LLM evaluation guardrails.",
+    tags: ["AWS & Docker", "PyTest", "GitHub Actions", "LangSmith"],
   },
 ];
 
@@ -41,8 +41,8 @@ export function About() {
         <RevealGroup>
           <RevealItem>
             <p className="prose-w mb-10 text-muted">
-              I design systems that solve real business problems. With 2+ years of experience shipping 8+ production applications across retail, healthcare,
-              ed-tech and pharma, I focus on resilient, scalable and autonomous AI infrastructure.
+              I design systems that solve real business problems. I've been shipping production apps for clients and my own products since January 2024,
+              across retail, pharma and local services, and I focus on resilient, scalable and autonomous AI infrastructure.
             </p>
           </RevealItem>
 
