@@ -6,7 +6,7 @@ export function WhatsAppButton() {
       href={SITE.whatsapp}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-5 right-5 z-50 flex size-12 items-center justify-center rounded-full border border-line bg-surface text-fg shadow-sm transition-colors duration-300 hover:border-fg/30"
+      className="fixed bottom-4 right-4 z-50 flex size-11 sm:bottom-5 sm:right-5 sm:size-12 items-center justify-center rounded-full border border-line bg-surface text-fg shadow-sm transition-colors duration-300 hover:border-fg/30"
       aria-label="Chat on WhatsApp (opens in a new tab)"
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">

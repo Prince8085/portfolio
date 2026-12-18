@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GitHubCalendar } from "react-github-calendar";
 import { ArrowUpRight, Github, GitCommit, GitPullRequest, Star } from "lucide-react";
 import { Card } from "../ui/Card";
@@ -17,8 +17,61 @@ const FEATURED_REPOS = [
   "Hyper3D-Rodin-AI-Generator-",
   "AAAFARM",
   "AI-Job-Automator",
-  "Clarity-Capital-",
 ];
+
+/** Our own one-liners. GitHub descriptions are never shown for these, so old claims cannot come back. */
+const DESCRIPTION_OVERRIDES: Record<string, string> = {
+  "smart-api-trading-bot": "Index-options trading system on Angel One SmartAPI with a Flask dashboard. Paper trading.",
+  "saree-sansar": "Full-stack store with AI virtual try-on and a shopping assistant.",
+  "God-Mode-Job-Hunter": "Autonomous job-search agent with LLM scoring and ATS auto-fill.",
+  "Hyper3D-Rodin-AI-Generator-": "Text and image to 3D model web app with a Three.js preview.",
+  AAAFARM: "Offline-first wholesale billing app for AAA Farm, Katni.",
+  "AI-Job-Automator": "Job search automation SaaS with AI resume and cover letters.",
+};
+
+/** For a repo with no override: drop leading emoji and any sentence that has a % figure or an "N+" count. */
+function cleanDescription(text: string | null): string {
+  if (!text) return "";
+  const noEmoji = text.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+  return noEmoji
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => !/%|\b\d+\s*\+/.test(sentence))
+    .join(" ")
+    .trim();
+}
+
+function descriptionFor(r: { name: string; description: string | null }): string {
+  const key = Object.keys(DESCRIPTION_OVERRIDES).find((k) => k.toLowerCase() === r.name.toLowerCase());
+  return key ? DESCRIPTION_OVERRIDES[key] : cleanDescription(r.description);
+}
+
+/** On narrow screens the calendar scrolls sideways: start at the latest month. */
+function useScrollToLatest(ref: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    let done = false;
+    const tryScroll = () => {
+      if (done) return;
+      for (const el of Array.from(root.querySelectorAll<HTMLElement>("div"))) {
+        if (el.style.overflowX === "auto" && el.scrollWidth > el.clientWidth) {
+          el.scrollLeft = el.scrollWidth;
+          done = true;
+          mo.disconnect();
+          return;
+        }
+      }
+    };
+    const mo = new MutationObserver(tryScroll);
+    mo.observe(root, { childList: true, subtree: true });
+    tryScroll();
+    const t = setTimeout(() => mo.disconnect(), 8000);
+    return () => {
+      mo.disconnect();
+      clearTimeout(t);
+    };
+  }, [ref]);
+}
 
 interface GithubEvent {
   id: string;
@@ -68,6 +121,20 @@ export function GithubActivity() {
   const isDark = useIsDark();
   const [events, setEvents] = useState<GithubEvent[] | null>(null);
   const [repos, setRepos] = useState<GithubRepo[] | null>(null);
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useScrollToLatest(calendarRef);
+
+  // Size the squares so the whole year fits the card (53 weeks + month/day labels). Phones scroll instead.
+  useEffect(() => {
+    const el = calendarRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setWidth(Math.round(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const blockMargin = 3;
+  const blockSize = width ? Math.max(10, Math.min(18, Math.floor((width - 44) / 53) - blockMargin)) : 11;
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -111,13 +178,13 @@ export function GithubActivity() {
           On <span className="accent-serif">GitHub</span>.
         </SectionHeading>
 
-        <RevealGroup className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <RevealItem className="min-w-0 lg:col-span-2">
-            <Card spotlight={false} className="h-full md:p-8">
+        <RevealGroup className="grid grid-cols-1 gap-5">
+          <RevealItem className="min-w-0">
+            <Card spotlight={false} className="md:p-8">
               <h3 className="mb-5 flex items-center gap-2 text-base font-semibold">
                 <Github size={18} aria-hidden /> Contribution graph
               </h3>
-              <div className="pb-1">
+              <div ref={calendarRef} className="pb-1">
                 <GitHubCalendar
                   username={USER}
                   colorScheme={isDark ? "dark" : "light"}
@@ -126,24 +193,19 @@ export function GithubActivity() {
                     light: ["#ecebe8", "#fde9c4", "#fbcf86", "#f59e0b", "#b45309"],
                   }}
                   fontSize={12}
-                  blockSize={11}
-                  blockMargin={4}
+                  blockSize={blockSize}
+                  blockMargin={blockMargin}
                 />
               </div>
             </Card>
           </RevealItem>
 
-          <RevealItem>
-            <Card spotlight={false} className="h-full md:p-8">
-              <h3 className="mb-5 text-base font-semibold">Recent activity</h3>
-              {events === null ? (
-                <div className="space-y-4" aria-hidden>
-                  {[0, 1, 2, 3].map((i) => (
-                    <div key={i} className="h-9 rounded-md bg-fg/[0.06] motion-safe:animate-pulse" />
-                  ))}
-                </div>
-              ) : events.length > 0 ? (
-                <ul className="space-y-4">
+          {/* Hidden while loading, when empty, and when the API fails: the graph just keeps the full width. */}
+          {events && events.length > 0 && (
+            <RevealItem>
+              <Card spotlight={false} className="md:p-8">
+                <h3 className="mb-5 text-base font-semibold">Recent activity</h3>
+                <ul className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
                   {events.map((e) => (
                     <li key={e.id} className="flex gap-3">
                       <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-line">
@@ -168,11 +230,9 @@ export function GithubActivity() {
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p className="text-sm text-muted">No recent public activity to show.</p>
-              )}
-            </Card>
-          </RevealItem>
+              </Card>
+            </RevealItem>
+          )}
         </RevealGroup>
 
         <div className="mt-12">
@@ -210,7 +270,7 @@ export function GithubActivity() {
                       <ArrowUpRight size={15} aria-hidden className="shrink-0 text-muted" />
                       <span className="sr-only">(opens in a new tab)</span>
                     </a>
-                    {r.description && <p className="mt-2 line-clamp-2 text-sm text-muted">{r.description}</p>}
+                    {descriptionFor(r) && <p className="mt-2 line-clamp-2 text-sm text-muted">{descriptionFor(r)}</p>}
                     <div className="mt-auto flex items-center gap-4 pt-4 font-mono text-xs text-muted">
                       {r.language && (
                         <span className="inline-flex items-center gap-1.5">

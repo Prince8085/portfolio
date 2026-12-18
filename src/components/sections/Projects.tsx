@@ -103,7 +103,11 @@ function Media({ project, index }: { project: Project; index: number }) {
           decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
-          className={cn("absolute inset-0 size-full object-cover transition-opacity duration-500", loaded ? "opacity-100" : "opacity-0")}
+          className={cn(
+            "absolute inset-0 size-full transition-[opacity,transform] duration-700 group-hover/card:scale-[1.04] motion-reduce:group-hover/card:scale-100",
+            project.fit === "contain" ? "bg-[#0b0b0c] object-contain" : "object-cover",
+            loaded ? "opacity-100" : "opacity-0",
+          )}
         />
       )}
 
@@ -119,7 +123,10 @@ function Media({ project, index }: { project: Project; index: number }) {
           aria-label={`${project.name} ${project.mediaLabel?.toLowerCase() ?? "demo"}`}
           onPlaying={() => setPlaying(true)}
           onError={() => setVideoOk(false)}
-          className={cn("absolute inset-0 size-full object-cover transition-opacity duration-500", playing ? "opacity-100" : "opacity-0")}
+          className={cn(
+            "absolute inset-0 size-full object-cover transition-[opacity,transform] duration-700 group-hover/card:scale-[1.04] motion-reduce:group-hover/card:scale-100",
+            playing ? "opacity-100" : "opacity-0",
+          )}
         />
       )}
 
@@ -204,7 +211,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 export function Projects() {
   const rows = visibleMore();
   return (
-    <section id="projects" className="section">
+    <section id="projects" className="section md:pt-14">
       <div className="container-x">
         <SectionHeading eyebrow="Selected work" lead="The newest things I've built, with the latest first.">
           Products I've <span className="accent-serif">shipped</span>.

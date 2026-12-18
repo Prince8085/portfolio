@@ -14,6 +14,8 @@ export interface Project {
   video?: boolean;
   /** Honest label for what the media is. */
   mediaLabel?: string;
+  /** "contain" shows the whole picture (for images with baked-in text); default crops to fill. */
+  fit?: "cover" | "contain";
 }
 
 /** Newest first. Order here is the order on the page. Empty live/code means the button is hidden. */
@@ -57,6 +59,7 @@ export const featured: Project[] = [
     tech: ["Real-time STT", "LLM", "Screen understanding"],
     live: LIVE.hazir,
     mediaLabel: "Overlay on screen",
+    fit: "contain",
   },
   {
     slug: "beoharilocal",
