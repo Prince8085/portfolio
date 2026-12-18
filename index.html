@@ -3,21 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+
+    <!-- Set theme class before first paint (system default, remembered choice) -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" />
     
     <!-- SEO Meta Tags -->
     <title>Prince Khatik | AI Systems & Full Stack Engineer</title>
-    <meta name="description" content="Portfolio of Prince Khatik — Full Stack & AI/ML Engineer specializing in autonomous agents, LLM/RAG pipelines (FastAPI, ChromaDB), and production microservices on AWS. Ex-Founder @ Innovix Solutions." />
+    <meta name="description" content="Portfolio of Prince Khatik — Full Stack & AI/ML Engineer specializing in autonomous agents, LLM/RAG pipelines (FastAPI, ChromaDB), and production microservices on AWS. Founder of Innovix Solutions." />
     <meta name="keywords" content="Prince Khatik, Prince Kachhwaha, AI Engineer, LLM Engineer, Autonomous AI Agents, RAG Pipelines, FastAPI, Python AI Developer, React, Next.js, Innovix Solutions, Remote AI Engineer" />
     <meta name="author" content="Prince Khatik" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="theme-color" content="#3b82f6" />
+    <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)" />
     
     <!-- Open Graph -->
     <meta property="og:title" content="Prince Khatik | AI Systems & Full Stack Engineer" />
-    <meta property="og:description" content="2+ years experience building autonomous AI systems, production RAG pipelines, FastAPI microservices, and shipping 8+ apps on AWS. Open to remote AI/ML engineering roles." />
+    <meta property="og:description" content="Full stack and AI engineer. Voice agents, desktop AI and real apps. Open to remote roles." />
     <meta property="og:type" content="profile" />
     <meta property="og:url" content="https://www.princekachhwaha.tech" />
-    <meta property="og:image" content="https://www.princekachhwaha.tech/photo.jpg" />
+    <meta property="og:image" content="https://www.princekachhwaha.tech/og.png" />
+    <meta property="og:image:alt" content="Prince Khatik. I build AI products people actually use." />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="Prince Khatik Portfolio" />
@@ -25,8 +46,8 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Prince Khatik | AI Systems & Full Stack Engineer" />
-    <meta name="twitter:description" content="Autonomous agents, low-latency RAG pipelines, FastAPI microservices, and production LLM applications. Open to remote roles." />
-    <meta name="twitter:image" content="https://www.princekachhwaha.tech/photo.jpg" />
+    <meta name="twitter:description" content="Full stack and AI engineer. Voice agents, desktop AI and real apps. Open to remote roles." />
+    <meta name="twitter:image" content="https://www.princekachhwaha.tech/og.png" />
     
     <!-- Favicon -->
     <link rel="icon" type="image/jpeg" href="/photo.jpg" />

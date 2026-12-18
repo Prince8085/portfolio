@@ -1,82 +1,94 @@
-import { motion } from "framer-motion";
-import { Canvas } from "@react-three/fiber";
-import { Stars } from "@react-three/drei";
-import { Button } from "../ui/Button";
+import { ArrowRight, ArrowUpRight, FileText, Mail } from "lucide-react";
 import { Badge } from "../ui/Badge";
-import { ArrowRight, Terminal, FileText } from "lucide-react";
+import { Button } from "../ui/Button";
+import { RevealGroup, RevealItem } from "../ui/Reveal";
+import { LIVE, SITE } from "@/src/data/site";
 
-function Scene() {
-  return (
-    <Canvas camera={{ position: [0, 0, 1] }}>
-      <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
-    </Canvas>
-  );
-}
+const HEADLINES = [
+  { before: "I build AI products people ", accent: "actually", after: " use." },
+  { before: "Voice agents, desktop AI and real apps, ", accent: "shipped", after: "." },
+  { before: "AI engineer who ", accent: "ships", after: " products, not demos." },
+];
+const HEADLINE_CHOICE = 1;
+
+const chips = [
+  { label: "JARVIS OMNI", href: LIVE.omni },
+  { label: "BeohariLocal", href: LIVE.beoharilocal },
+  { label: "Awaaz", href: LIVE.awaaz },
+].filter((c) => c.href);
 
 export function Hero() {
+  const h = HEADLINES[HEADLINE_CHOICE - 1];
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-      <div className="absolute inset-0 z-0 opacity-20 dark:opacity-50 transition-opacity duration-300">
-        <Scene />
-      </div>
-      
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/80 dark:via-black/50 to-white dark:to-black z-0 transition-colors duration-300" />
+    <section id="top" className="relative overflow-hidden pt-28 pb-16 md:pt-40 md:pb-24">
+      <div aria-hidden className="hero-glow pointer-events-none absolute inset-0" />
 
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="flex justify-center mb-6"
-          >
-            <Badge variant="glow" className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Available Immediately • Open to Remote & Relocation
-            </Badge>
-          </motion.div>
+      <div className="container-x relative">
+        <RevealGroup className="grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_auto] md:gap-14">
+          <RevealItem className="order-first md:order-last">
+            <img
+              src="/photo.jpg"
+              alt="Portrait of Prince Khatik"
+              width={120}
+              height={120}
+              fetchPriority="high"
+              className="size-24 rounded-full border border-line object-cover ring-4 ring-accent-soft md:size-[120px]"
+            />
+          </RevealItem>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-5xl md:text-7xl font-display font-bold tracking-tight mb-6 text-gray-900 dark:text-white"
-          >
-            Architecting <span className="text-gradient">Autonomous</span> <br className="hidden md:block" />
-            AI Systems.
-          </motion.h1>
+          <div>
+            <RevealItem className="mb-6">
+              <Badge variant="accent" dot>
+                Open to remote AI Engineer roles · Bengaluru OK
+              </Badge>
+            </RevealItem>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-lg md:text-xl text-gray-600 dark:text-white/60 mb-10 max-w-2xl mx-auto font-light leading-relaxed"
-          >
-            I'm Prince Khatik, a Full Stack & AI Engineer building production-grade LLM pipelines, autonomous agents, and scalable microservices on AWS. Ex-Founder @ Innovix Solutions.
-          </motion.p>
+            <RevealItem>
+              <h1 className="max-w-3xl">
+                {h.before}
+                <span className="accent-serif">{h.accent}</span>
+                {h.after}
+              </h1>
+            </RevealItem>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-          >
-            <Button size="lg" icon={<ArrowRight size={18} />} onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}>
-              View Case Studies
-            </Button>
-            <Button 
-              variant="secondary" 
-              size="lg" 
-              icon={<FileText size={18} />} 
-              onClick={() => window.open('/Prince_Khatik_ATS_Resume.pdf', '_blank')}
-            >
-              Verified Resume
-            </Button>
-            <Button variant="ghost" size="lg" icon={<Terminal size={18} />} onClick={() => document.getElementById('architecture')?.scrollIntoView({ behavior: 'smooth' })}>
-              Architecture
-            </Button>
-          </motion.div>
-        </div>
+            <RevealItem>
+              <p className="prose-w mt-6 text-lg text-muted">
+                I'm Prince Khatik, a full stack and AI engineer and the founder of Innovix Solutions, building from Beohari, Madhya Pradesh.
+              </p>
+            </RevealItem>
+
+            <RevealItem className="mt-8 flex flex-wrap items-center gap-3">
+              <Button href="#projects" size="lg" icon={<ArrowRight size={18} aria-hidden />}>
+                See my work
+              </Button>
+              <Button href={SITE.resume} external variant="secondary" size="lg" icon={<FileText size={18} aria-hidden />}>
+                Resume
+              </Button>
+              <Button href={`mailto:${SITE.email}`} variant="ghost" size="lg" icon={<Mail size={18} aria-hidden />}>
+                Email me
+              </Button>
+            </RevealItem>
+
+            {chips.length > 0 && (
+              <RevealItem className="mt-8 flex flex-wrap items-center gap-2">
+                <span className="mr-1 font-mono text-xs text-muted">Try it live</span>
+                {chips.map((c) => (
+                  <a
+                    key={c.label}
+                    href={c.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 font-mono text-xs text-muted transition-colors duration-300 hover:border-accent/50 hover:text-fg"
+                  >
+                    {c.label}
+                    <ArrowUpRight size={13} aria-hidden />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ))}
+              </RevealItem>
+            )}
+          </div>
+        </RevealGroup>
       </div>
     </section>
   );

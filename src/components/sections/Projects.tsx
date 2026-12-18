@@ -1,153 +1,264 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
-import { Badge } from "../ui/Badge";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, ChevronDown, Pause, Play } from "lucide-react";
 import { Card } from "../ui/Card";
-import { Button } from "../ui/Button";
-import { ExternalLink, Github } from "lucide-react";
+import { Reveal, RevealGroup, RevealItem } from "../ui/Reveal";
+import { SectionHeading } from "../ui/SectionHeading";
+import { featured, visibleMore, type Project } from "@/src/data/projects";
+import { cn } from "@/src/lib/utils";
 
-const projects = [
-  {
-    title: "Project OMNI — Autonomous AI Desktop Agent",
-    description: "Built an autonomous agent executing code in sandboxed Docker containers, controlling desktop via real-time screen analysis (OpenCV), with multi-modal input (voice, vision, gesture, chat).",
-    impact: "80% workflow reduction",
-    tech: ["Python", "Gemini Pro", "Docker", "ChromaDB", "OpenCV", "AWS EC2"],
-    architecture: "Sandboxed Docker execution, ChromaDB vector memory for continuous context, OpenCV real-time visual UI parsing, Telegram bot IPC remote control, and CloudWatch monitoring.",
-    liveUrl: "",
-    githubUrl: "https://github.com/Prince8085/Project-OMNI"
-  },
-  {
-    title: "God-Mode Job Hunter — Autonomous Recruitment Agent",
-    description: "Engineered 24/7 recruitment agent processing 500+ listings/day across 4 major platforms with LLM relevance scoring, scam detection, and dynamic ATS resume tailoring.",
-    impact: "40% conversion lift • 15-20 hrs/week saved",
-    tech: ["Python", "Gemini AI", "Celery", "Redis", "AWS Lambda", "Next.js 15", "Clerk"],
-    architecture: "Celery & Redis async task pipeline, automated ATS field autofill (Lever, Greenhouse, Workday), serverless scrapers on AWS Lambda, and full-stack Next.js dashboard.",
-    liveUrl: "",
-    githubUrl: "https://github.com/Prince8085/God-Mode-Job-Hunter"
-  },
-  {
-    title: "Saree Sansar — AI E-Commerce with Virtual Try-On (Client)",
-    description: "Production full-stack e-commerce platform with AI Virtual Try-On, bilingual conversational shopping assistant, and high-performance product catalog.",
-    impact: "90% LLM cost reduction",
-    tech: ["Next.js 15", "FastAPI", "Gemini Vision", "Qwen VL", "AWS", "Redis"],
-    architecture: "Multi-model vision routing (Gemini Vision + Qwen VL) with circuit breaker failover, Redis session caching, S3 + CloudFront image delivery, and FastAPI microservices.",
-    liveUrl: "https://saree-sansar.vercel.app",
-    githubUrl: "https://github.com/Prince8085/saree-sansar"
-  },
-  {
-    title: "Smart API Trading Bot — Real-Time Indian Stock Market",
-    description: "Real-time algorithmic trading analysis system integrating option chain sentiment, breaking financial news processing, and custom ML predictive models.",
-    impact: "95%+ model accuracy",
-    tech: ["Python", "Flask", "ML/LSTM", "DeepSeek", "Option Chain", "News API"],
-    architecture: "LSTM neural network for market trend forecasting, DeepSeek sentiment analysis on live news, Angel One SmartAPI WebSocket streaming, and interactive analytics dashboard.",
-    liveUrl: "",
-    githubUrl: "https://github.com/Prince8085/smart-api-trading-bot"
-  },
-  {
-    title: "Hyper3D Rodin AI Generator — Text-to-3D Suite",
-    description: "Next-gen generative 3D asset generation suite converting text prompts and reference images into interactive 3D meshes with real-time polling and multi-format exports.",
-    impact: "Production 3D Pipeline",
-    tech: ["Next.js 15", "TypeScript", "Three.js", "Hyper3D Rodin API", "Tailwind CSS"],
-    architecture: "Interactive Three.js WebGL preview viewport, async generation job queue polling, and automated multi-format export pipeline (GLB, OBJ, FBX, STL).",
-    liveUrl: "",
-    githubUrl: "https://github.com/Prince8085/Hyper3D-Rodin-AI-Generator-"
-  }
+const spans = [
+  "lg:col-span-3",
+  "lg:col-span-3",
+  "lg:col-span-2",
+  "lg:col-span-2",
+  "md:col-span-2 lg:col-span-2",
 ];
 
-export function Projects() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start center", "end center"]
-  });
-
-  const height = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
-
+function ExtLink({ href, children, label }: { href: string; children: React.ReactNode; label: string }) {
   return (
-    <section className="py-24 relative z-10 bg-gray-50 dark:bg-black transition-colors duration-300" id="projects">
-      <div className="container mx-auto px-6">
-        <div className="max-w-3xl mb-16">
-          <Badge variant="outline" className="mb-4">Case Studies</Badge>
-          <h2 className="text-3xl md:text-5xl font-display font-bold tracking-tight mb-6 text-gray-900 dark:text-white">
-            Featured <span className="text-gradient">Projects</span>.
-          </h2>
-          <p className="text-lg text-gray-600 dark:text-white/60 font-light leading-relaxed">
-            Deep dives into production systems I've architected, focusing on problem-solving, 
-            scalability, and measurable impact.
-          </p>
-        </div>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${label} (opens in a new tab)`}
+      className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-sm font-medium transition-colors duration-300 hover:border-accent/60 hover:text-accent-text"
+    >
+      {children}
+      <ArrowUpRight size={14} aria-hidden />
+    </a>
+  );
+}
 
-        <div className="max-w-5xl mx-auto relative" ref={containerRef}>
-          {/* Background Timeline Line */}
-          <div className="absolute left-0 md:left-8 top-0 bottom-0 w-px bg-black/10 dark:bg-white/10" />
+/** True when it is fine to autoplay motion: no reduced-motion preference and no data-saver. */
+function canAutoplay() {
+  if (typeof window === "undefined") return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return !conn?.saveData;
+}
 
-          {/* Animated Timeline Line */}
-          <motion.div 
-            className="absolute left-0 md:left-8 top-0 w-px bg-gradient-to-b from-blue-500 to-purple-500 origin-top z-0"
-            style={{ height }}
-          />
+/**
+ * 16:10 media area. Uses /projects/<slug>.webp when it exists (otherwise a neutral gradient with the name).
+ * If the project has a video, /projects/<slug>.mp4 loops on top while the card is on screen.
+ */
+function Media({ project, index }: { project: Project; index: number }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const [videoOk, setVideoOk] = useState(project.video ?? false);
+  const [autoplay] = useState(canAutoplay);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-          {/* Moving Dot */}
-          <motion.div 
-            className="absolute left-[-4px] md:left-[28px] w-2 h-2 rounded-full bg-blue-600 dark:bg-white shadow-[0_0_15px_3px_rgba(59,130,246,0.8)] z-10"
-            style={{ top: height, marginTop: "-4px" }}
-          />
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !autoplay) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && !userPaused) v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [autoplay, userPaused, videoOk]);
 
-          <div className="space-y-12">
-            {projects.map((project, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="relative pl-8 md:pl-24"
-              >
-                {/* Static Timeline Dot */}
-                <div className="absolute left-[-4px] md:left-[28px] top-8 w-2 h-2 rounded-full bg-white dark:bg-black border border-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)] z-10" />
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      setUserPaused(false);
+      v.play().catch(() => {});
+    } else {
+      setUserPaused(true);
+      v.pause();
+    }
+  };
 
-                <Card className="flex flex-col md:flex-row gap-8 p-8 border-black/10 dark:border-white/10 bg-white dark:bg-white/[0.02]">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-4 mb-4">
-                      <h3 className="text-2xl font-semibold text-gray-900 dark:text-white">{project.title}</h3>
-                      <Badge variant="glow" className="ml-auto md:ml-0">{project.impact}</Badge>
-                    </div>
-                    <p className="text-gray-600 dark:text-white/70 mb-6 leading-relaxed">
-                      {project.description}
-                    </p>
-                    
-                    <div className="mb-6">
-                      <h4 className="text-sm font-mono text-gray-500 dark:text-white/40 uppercase tracking-wider mb-2">Architecture</h4>
-                      <p className="text-sm text-gray-600 dark:text-white/60 leading-relaxed border-l-2 border-black/10 dark:border-white/10 pl-4 py-1">
-                        {project.architecture}
-                      </p>
-                    </div>
+  const showName = !loaded;
+  return (
+    <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-line bg-gradient-to-br from-fg/[0.07] to-fg/[0.015]">
+      <div aria-hidden className="dot-grid absolute inset-0" />
+      <div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-accent/10 blur-3xl" />
+      <span aria-hidden className={cn("absolute left-4 top-4 font-mono text-xs text-muted transition-opacity duration-300", !showName && "opacity-0")}>
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-x-4 bottom-3 font-display font-semibold leading-none tracking-tighter text-fg/90 transition-opacity duration-300",
+          index < 2 ? "text-4xl md:text-5xl" : "text-3xl",
+          !showName && "opacity-0",
+        )}
+      >
+        {project.name}
+      </span>
 
-                    <div className="flex flex-wrap gap-2 mb-8">
-                      {project.tech.map(tech => (
-                        <span key={tech} className="text-xs font-mono text-gray-600 dark:text-white/50 bg-black/5 dark:bg-white/5 px-2.5 py-1 rounded-md border border-black/10 dark:border-white/10">
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
+      {!failed && (
+        <img
+          src={`/projects/${project.slug}.webp`}
+          alt={`${project.name} preview`}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={cn("absolute inset-0 size-full object-cover transition-opacity duration-500", loaded ? "opacity-100" : "opacity-0")}
+        />
+      )}
 
-                    <div className="flex gap-4">
-                      {project.liveUrl && project.liveUrl.trim() !== "" && (
-                        <Button variant="secondary" size="sm" icon={<ExternalLink size={14} />} onClick={() => window.open(project.liveUrl, '_blank')}>
-                          View Live
-                        </Button>
-                      )}
-                      {project.githubUrl && project.githubUrl.trim() !== "" && (
-                        <Button variant="ghost" size="sm" icon={<Github size={14} />} onClick={() => window.open(project.githubUrl, '_blank')}>
-                          Source Code
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </Card>
-              </motion.div>
-            ))}
+      {videoOk && !failed && (
+        <video
+          ref={videoRef}
+          src={`/projects/${project.slug}.mp4`}
+          poster={`/projects/${project.slug}.webp`}
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-label={`${project.name} ${project.mediaLabel?.toLowerCase() ?? "demo"}`}
+          onPlaying={() => setPlaying(true)}
+          onError={() => setVideoOk(false)}
+          className={cn("absolute inset-0 size-full object-cover transition-opacity duration-500", playing ? "opacity-100" : "opacity-0")}
+        />
+      )}
+
+      {loaded && project.mediaLabel && (
+        <span className="absolute bottom-3 left-3 rounded-full border border-line bg-bg/85 px-2.5 py-0.5 font-mono text-[11px] text-muted">
+          {project.mediaLabel}
+        </span>
+      )}
+
+      {videoOk && autoplay && playing && (
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={userPaused ? `Play ${project.name} video` : `Pause ${project.name} video`}
+          className="absolute bottom-3 right-3 flex size-8 items-center justify-center rounded-full border border-line bg-bg/85 text-fg transition-colors duration-300 hover:border-fg/30"
+        >
+          {userPaused ? <Play size={13} aria-hidden /> : <Pause size={13} aria-hidden />}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ProjectCard({ project, index }: { project: Project; index: number }) {
+  return (
+    <RevealItem className={cn("flex", spans[index])}>
+      <Card className="flex w-full flex-col gap-5">
+        <Media project={project} index={index} />
+
+        <div className="flex flex-1 flex-col">
+          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+            <div>
+              <h3 className="text-xl font-semibold md:text-2xl">{project.name}</h3>
+              <p className="text-sm text-muted">{project.tagline}</p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-muted">
+              <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+              {project.status}
+            </span>
           </div>
+
+          <p className="mt-4 text-[0.95rem] text-muted">{project.description}</p>
+
+          <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tech used">
+            {project.tech.slice(0, 5).map((t) => (
+              <li key={t} className="rounded-md bg-fg/[0.05] px-2 py-1 font-mono text-xs text-muted">
+                {t}
+              </li>
+            ))}
+          </ul>
+
+          {project.built && (
+            <details className="group mt-4 border-t border-line pt-3">
+              <summary className="flex cursor-pointer items-center justify-between rounded-md py-1 font-mono text-xs text-muted transition-colors hover:text-fg">
+                How it's built
+                <ChevronDown size={14} aria-hidden className="chev transition-transform duration-300" />
+              </summary>
+              <p className="mt-2 text-sm text-muted">{project.built}</p>
+            </details>
+          )}
+
+          {(project.live || project.code) && (
+            <div className="mt-auto flex flex-wrap gap-2 pt-5">
+              {project.live && (
+                <ExtLink href={project.live} label={`${project.name} live`}>
+                  Live
+                </ExtLink>
+              )}
+              {project.code && (
+                <ExtLink href={project.code} label={`${project.name} source code`}>
+                  Code
+                </ExtLink>
+              )}
+            </div>
+          )}
         </div>
+      </Card>
+    </RevealItem>
+  );
+}
+
+export function Projects() {
+  const rows = visibleMore();
+  return (
+    <section id="projects" className="section">
+      <div className="container-x">
+        <SectionHeading eyebrow="Selected work" lead="The newest things I've built, with the latest first.">
+          Products I've <span className="accent-serif">shipped</span>.
+        </SectionHeading>
+
+        <RevealGroup className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6">
+          {featured.map((p, i) => (
+            <ProjectCard key={p.slug} project={p} index={i} />
+          ))}
+        </RevealGroup>
+
+        <Reveal className="mt-16 md:mt-20">
+          <h3 className="mb-4 text-xl font-semibold">More projects</h3>
+          <ul className="divide-y divide-line border-y border-line">
+            {rows.map((p) => (
+              <li key={p.name} className="grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
+                <div>
+                  <p className="font-medium">
+                    {p.name}
+                    {p.client && <span className="ml-2 font-mono text-xs font-normal text-muted">(client)</span>}
+                  </p>
+                  <p className="text-sm text-muted">{p.line}</p>
+                  {p.tech && <p className="mt-1 font-mono text-xs text-muted/80">{p.tech}</p>}
+                </div>
+                {(p.live || p.code) && (
+                  <div className="flex gap-4 text-sm">
+                    {p.live && (
+                      <a
+                        href={p.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${p.name} live (opens in a new tab)`}
+                        className="inline-flex items-center gap-0.5 text-muted transition-colors duration-300 hover:text-accent-text"
+                      >
+                        Live <ArrowUpRight size={14} aria-hidden />
+                      </a>
+                    )}
+                    {p.code && (
+                      <a
+                        href={p.code}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${p.name} source code (opens in a new tab)`}
+                        className="inline-flex items-center gap-0.5 text-muted transition-colors duration-300 hover:text-accent-text"
+                      >
+                        Code <ArrowUpRight size={14} aria-hidden />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );
