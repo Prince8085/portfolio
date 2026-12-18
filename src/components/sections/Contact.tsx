@@ -1,56 +1,45 @@
-import { motion } from "framer-motion";
-import { Badge } from "../ui/Badge";
+import { Github, Linkedin, Mail } from "lucide-react";
 import { Button } from "../ui/Button";
-import { Mail, Github, Linkedin, ArrowRight } from "lucide-react";
+import { Reveal } from "../ui/Reveal";
+import { SITE } from "@/src/data/site";
+
+const whatsappIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592z" />
+  </svg>
+);
 
 export function Contact() {
   return (
-    <section className="py-32 relative z-10 bg-white dark:bg-black overflow-hidden transition-colors duration-300" id="contact">
-      <div className="absolute inset-0 bg-gradient-to-t from-blue-100/50 dark:from-blue-900/10 to-transparent z-0 transition-colors duration-300" />
-      
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <Badge variant="glow" className="mb-6">Let's Build</Badge>
-            <h2 className="text-4xl md:text-6xl font-display font-bold tracking-tight mb-8 text-gray-900 dark:text-white">
-              Ready to scale your <br className="hidden md:block" />
-              <span className="text-gradient">AI infrastructure?</span>
-            </h2>
-            <p className="text-xl text-gray-600 dark:text-white/60 font-light leading-relaxed mb-12 max-w-2xl mx-auto">
-              I'm currently open to new opportunities. Whether you have a question or just want to say hi, I'll try my best to get back to you!
-            </p>
+    <section id="contact" className="section relative overflow-hidden border-t border-line">
+      <div aria-hidden className="hero-glow pointer-events-none absolute inset-0 -scale-y-100 opacity-60" />
+      <div className="container-x relative">
+        <Reveal className="mx-auto max-w-3xl text-center">
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-accent-text">Contact</p>
+          <h2>
+            Building something with AI? Let's <span className="accent-serif">talk</span>.
+          </h2>
+          <p className="mx-auto mt-4 max-w-[52ch] text-muted">Open to remote AI engineer roles. Tell me what you're building.</p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
-              <Button size="lg" icon={<ArrowRight size={18} />} onClick={() => window.location.href = 'mailto:kachhwahaprince@gmail.com'}>
-                kachhwahaprince@gmail.com
-              </Button>
-              <Button variant="secondary" size="lg" onClick={() => window.open('https://wa.me/918085654567', '_blank')}>
-                +91-80856-54567
-              </Button>
-            </div>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Button href={`mailto:${SITE.email}`} size="lg" icon={<Mail size={18} aria-hidden />}>
+              Email
+            </Button>
+            <Button href={SITE.linkedin} external variant="secondary" size="lg" icon={<Linkedin size={18} aria-hidden />}>
+              LinkedIn
+            </Button>
+            <Button href={SITE.github} external variant="secondary" size="lg" icon={<Github size={18} aria-hidden />}>
+              GitHub
+            </Button>
+            <Button href={SITE.whatsapp} external variant="secondary" size="lg" icon={whatsappIcon}>
+              WhatsApp
+            </Button>
+          </div>
 
-            <div className="flex items-center justify-center gap-6">
-              <a href="https://github.com/prince8085" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-gray-900 dark:text-white/40 dark:hover:text-white transition-colors">
-                <Github size={24} />
-              </a>
-              <a href="https://linkedin.com/in/prince-kachhwaha-" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-gray-900 dark:text-white/40 dark:hover:text-white transition-colors">
-                <Linkedin size={24} />
-              </a>
-              <a href="mailto:kachhwahaprince@gmail.com" className="text-gray-400 hover:text-gray-900 dark:text-white/40 dark:hover:text-white transition-colors">
-                <Mail size={24} />
-              </a>
-            </div>
-          </motion.div>
-        </div>
-      </div>
-      
-      <div className="absolute bottom-4 left-0 w-full text-center text-gray-400 dark:text-white/20 text-sm font-mono transition-colors duration-300">
-        © {new Date().getFullYear()} Prince Khatik. All rights reserved.
+          <p className="mt-6 font-mono text-xs text-muted">
+            {SITE.email}
+          </p>
+        </Reveal>
       </div>
     </section>
   );
